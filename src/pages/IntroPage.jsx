@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { fieldErrors } from '../api/helpers'
 
@@ -15,7 +15,7 @@ const slides = [
 ]
 
 export default function IntroPage() {
-  const { isAuthenticated, login } = useAuth()
+  const { login } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const [step, setStep] = useState(0)
@@ -23,7 +23,6 @@ export default function IntroPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-  if (isAuthenticated) return <Navigate to="/dashboard" replace />
   const submit = async (event) => {
     event.preventDefault()
     if (!form.username.trim() || !form.password) return setError('نام کاربری و رمز عبور را کامل وارد کنید.')

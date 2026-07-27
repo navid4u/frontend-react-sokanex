@@ -35,6 +35,9 @@ export function ThemeProvider({ children }) {
     localStorage.setItem('sokanex-theme', 'dark')
     document.documentElement.dataset.accent = localStorage.getItem('sokanex-accent') || 'blue'
     document.documentElement.dataset.fontSize = localStorage.getItem('sokanex-font-size') || 'medium'
+    document.documentElement.dataset.surface = localStorage.getItem('sokanex-surface') || 'navy'
+    document.documentElement.classList.toggle('hide-market-charts', localStorage.getItem('sokanex-show-charts') === 'false')
+    document.documentElement.classList.toggle('appearance-reduce-motion', localStorage.getItem('sokanex-soft-motion') === 'false')
     const sync = (event) => applyPreferences(event.detail || readPreferences())
     applyPreferences(readPreferences())
     window.addEventListener('sokanex:preferences', sync)

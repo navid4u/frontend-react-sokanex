@@ -1,24 +1,51 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
-const accents = [['blue','#1474ff'],['purple','#8238df'],['cyan','#19b8d0'],['orange','#ee941f'],['rose','#ef4264'],['green','#79bd35']]
+const accents = [
+  ['blue', '#1474ff'], ['purple', '#8238df'], ['cyan', '#19b8d0'],
+  ['orange', '#ee941f'], ['emerald', '#18ad7d'], ['green', '#79bd35'],
+]
+const readBoolean = (key, fallback) => {
+  const value = localStorage.getItem(key)
+  return value === null ? fallback : value === 'true'
+}
 
 export default function AppearanceSettingsPage() {
   const [accent, setAccent] = useState(() => localStorage.getItem('sokanex-accent') || 'blue')
   const [size, setSize] = useState(() => localStorage.getItem('sokanex-font-size') || 'medium')
-  const applyAccent = (value) => {
-    setAccent(value); localStorage.setItem('sokanex-accent', value)
-  }
-  const applySize = (value) => {
-    setSize(value); localStorage.setItem('sokanex-font-size', value)
-  }
-  useEffect(() => { document.documentElement.dataset.accent = accent; document.documentElement.dataset.fontSize = size }, [accent, size])
+  const [surface, setSurface] = useState(() => localStorage.getItem('sokanex-surface') || 'navy')
+  const [charts, setCharts] = useState(() => readBoolean('sokanex-show-charts', true))
+  const [motion, setMotion] = useState(() => readBoolean('sokanex-soft-motion', true))
+
+  useEffect(() => {
+    const root = document.documentElement
+    root.dataset.accent = accent
+    root.dataset.fontSize = size
+    root.dataset.surface = surface
+    root.classList.toggle('hide-market-charts', !charts)
+    root.classList.toggle('appearance-reduce-motion', !motion)
+    localStorage.setItem('sokanex-accent', accent)
+    localStorage.setItem('sokanex-font-size', size)
+    localStorage.setItem('sokanex-surface', surface)
+    localStorage.setItem('sokanex-show-charts', String(charts))
+    localStorage.setItem('sokanex-soft-motion', String(motion))
+  }, [accent, size, surface, charts, motion])
+
   return <div className="page appearance-page" dir="rtl">
-    <header className="neo-page-head compact"><Link to="/settings">←</Link><h1>ظاهر</h1><span>⌕</span></header>
-    <section className="appearance-banner"><span>⌁</span><div><h2>شخصی‌سازی ظاهر</h2><p>تنظیم تم و استایل اپلیکیشن</p></div></section>
-    <h3>تم اپلیکیشن</h3><section className="theme-choices"><article><i/><span>روشن</span></article><article className="selected"><i/><b>✓</b><span>تاریک</span></article><article><i/><span>سیستم</span></article></section>
-    <h3>رنگ اصلی</h3><section className="accent-choices">{accents.map(([key,color]) => <button className={accent===key?'selected':''} style={{'--accent-choice':color}} onClick={()=>applyAccent(key)} key={key}>{accent===key?'✓':''}</button>)}</section>
-    <h3>اندازه متن</h3><section className="font-size-choices"><button className={size==='small'?'selected':''} onClick={()=>applySize('small')}>A−</button><button className={size==='medium'?'selected':''} onClick={()=>applySize('medium')}>A</button><button className={size==='large'?'selected':''} onClick={()=>applySize('large')}>A+</button></section>
-    <section className="appearance-toggles"><div><span>نمایش چارت</span><small>حالت پیش‌فرض</small><i/></div><div><span>حرکت‌های نرم</span><small>فعال</small><i className="on"/></div></section>
+    <header className="neo-page-head compact"><Link to="/settings">→</Link><h1>ظاهر</h1><span>✦</span></header>
+    <section className="appearance-banner"><span>⌁</span><div><h2>شخصی‌سازی ظاهر</h2><p>رنگ، اندازه متن و حرکت‌های رابط را مطابق سلیقه خود تنظیم کنید.</p></div></section>
+    <h3>حالت تاریک</h3>
+    <section className="theme-choices">
+      {[['navy', 'سرمه‌ای'], ['midnight', 'نیمه‌شب'], ['system', 'هوشمند']].map(([key, label]) =>
+        <button type="button" className={surface === key ? 'selected' : ''} onClick={() => setSurface(key)} key={key}><i /><b>✓</b><span>{label}</span></button>)}
+    </section>
+    <h3>رنگ اصلی</h3>
+    <section className="accent-choices">{accents.map(([key, color]) => <button type="button" aria-label={`رنگ ${key}`} className={accent === key ? 'selected' : ''} style={{ '--accent-choice': color }} onClick={() => setAccent(key)} key={key}>{accent === key ? '✓' : ''}</button>)}</section>
+    <h3>اندازه متن</h3>
+    <section className="font-size-choices"><button className={size === 'small' ? 'selected' : ''} onClick={() => setSize('small')}>A−</button><button className={size === 'medium' ? 'selected' : ''} onClick={() => setSize('medium')}>A</button><button className={size === 'large' ? 'selected' : ''} onClick={() => setSize('large')}>A+</button></section>
+    <section className="appearance-toggles">
+      <button type="button" onClick={() => setCharts((value) => !value)}><span>نمایش نمودارها<small>{charts ? 'فعال' : 'غیرفعال'}</small></span><i className={charts ? 'on' : ''} /></button>
+      <button type="button" onClick={() => setMotion((value) => !value)}><span>حرکت‌های نرم<small>{motion ? 'فعال' : 'کاهش‌یافته'}</small></span><i className={motion ? 'on' : ''} /></button>
+    </section>
   </div>
 }

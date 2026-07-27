@@ -4,12 +4,11 @@ import signalsApi from '../api/signals.api'
 import useRemoteList from '../hooks/useRemoteList'
 import { marketLabels, signalStatusInfo } from '../utils/signals'
 
-const filters = [['', 'همه'], ['FOREX', 'فارکس'], ['CRYPTO', 'کریپتو'], ['STOCKS', 'سهام'], ['COMMODITY', 'کالاها']]
-
 export default function SignalsPage() {
   const { items, loading, error } = useRemoteList(() => signalsApi.list(), [])
   const [market, setMarket] = useState('')
-  const visible = useMemo(() => market ? items.filter((item) => item.market === market) : items, [items, market])
+  const filters = useMemo(() => [['', 'همه'], ...[...new Set(items.map((item) => item.market).filter(Boolean))].map((value) => [value, marketLabels[value] || value])], [items])
+  const visible = useMemo(() => market ? items.filter((item) => String(item.market) === String(market)) : items, [items, market])
   return <div className="page neo-signals" dir="rtl">
     <header className="neo-page-head compact"><button aria-label="منو">☰</button><div><small>SIGNAL LIST</small><h1>سیگنال‌ها</h1></div><button aria-label="فیلتر">▽</button></header>
     <nav className="signal-filter-tabs">{filters.map(([key, label]) => <button className={market === key ? 'active' : ''} onClick={() => setMarket(key)} key={key}>{label}</button>)}</nav>

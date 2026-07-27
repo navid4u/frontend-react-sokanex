@@ -45,6 +45,7 @@ import PwaUpdater from './components/PwaUpdater'
 import SettingsPage from './pages/SettingsPage'
 import IntroPage from './pages/IntroPage'
 import HelpCenterPage from './pages/HelpCenterPage'
+import HelpTopicPage from './pages/HelpTopicPage'
 import AiAssistantPage from './pages/AiAssistantPage'
 import AppearanceSettingsPage from './pages/AppearanceSettingsPage'
 import './App.css'
@@ -72,6 +73,7 @@ export default function App() {
         <Route path="settings" element={<SettingsPage />} />
         <Route path="settings/appearance" element={<AppearanceSettingsPage />} />
         <Route path="help" element={<HelpCenterPage />} />
+        <Route path="help/:topic" element={<HelpTopicPage />} />
         <Route path="assistant" element={<AiAssistantPage />} />
         <Route path="upgrade" element={<UpgradePage />} />
         <Route path="academy" element={<AcademyPage />} />

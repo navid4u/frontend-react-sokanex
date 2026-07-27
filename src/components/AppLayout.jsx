@@ -55,7 +55,7 @@ export default function AppLayout() {
         <button className="hamburger" onClick={() => setMenuOpen(true)} aria-label="باز کردن منو"><Icon name="menu" /></button>
         <div className="breadcrumbs"><Link to="/dashboard">صفحه اصلی</Link>{crumbs.map((crumb, index) => <span key={`${crumb}-${index}`}>‹ {index === crumbs.length - 1 ? <b>{crumbLabel(crumb, index)}</b> : <Link to={`/${crumbs.slice(0, index + 1).join('/')}`}>{crumbLabel(crumb, index)}</Link>}</span>)}</div>
         <Link to="/dashboard" className="mobile-logo"><img src="/brand/logo-dark.png" alt="سوکانکس" /></Link>
-        <div className="header-actions"><div className="system-online"><i /><span><b>سامانه آنلاین</b><small>اتصال امن</small></span></div><Link to="/settings" className="header-settings" aria-label="تنظیمات"><Icon name="settings" /></Link><Link to="/notifications" className="header-bell" aria-label="اعلان‌ها"><Icon name="bell" />{unread > 0 && <i>{unread > 99 ? '۹۹+' : unread.toLocaleString('fa-IR')}</i>}</Link></div>
+        <div className="header-actions"><Link to="/settings" className="header-settings" aria-label="تنظیمات"><Icon name="settings" /></Link><Link to="/notifications" className="header-bell" aria-label="اعلان‌ها"><Icon name="bell" />{unread > 0 && <i>{unread > 99 ? '۹۹+' : unread.toLocaleString('fa-IR')}</i>}</Link></div>
       </header>
       <div className="route-stage" key={location.pathname}><Outlet /></div>
     </section>

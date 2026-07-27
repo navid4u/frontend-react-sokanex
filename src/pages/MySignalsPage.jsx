@@ -1,0 +1,15 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useAuth } from '../auth/AuthProvider'
+import signalsApi from '../api/signals.api'
+import { mediaUrl } from '../api/helpers'
+import { formatDateTime } from '../utils/formatters'
+import { marketLabels, signalStatusInfo } from '../utils/signals'
+
+export default function MySignalsPage() {
+  const { can, user } = useAuth(); const [query, setQuery] = useState(''); const [items, setItems] = useState([]); const [error, setError] = useState(''); const [loading, setLoading] = useState(true)
+  useEffect(() => { signalsApi.mySignals().then(({ data }) => setItems(data?.results || data?.data?.results || data?.data || [])).catch((requestError) => setError(requestError?.response?.data?.detail || 'دریافت سیگنال‌ها از سرور انجام نشد.')).finally(() => setLoading(false)) }, [])
+  const signals = useMemo(() => items.filter((signal) => `${signal.title} ${signal.symbol}`.toLowerCase().includes(query.toLowerCase())), [items, query])
+  if (!can('can_submit_signals')) return <div className="page"><div className="card empty-state">شما مجاز به مشاهده این بخش نیستید.</div></div>
+  return <div className="page" dir="rtl"><div className="page-title"><div><p className="eyebrow">سیگنال‌های من</p><h1>سیگنال‌های من</h1><p className="muted">سیگنال‌های ثبت‌شده توسط {user?.first_name || user?.username}</p></div><Link to="/signals/create" className="create-user">ثبت سیگنال جدید</Link></div><div className="card table-card"><div className="table-toolbar"><label className="search"><span>⌕</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="جست‌وجو در سیگنال‌ها" aria-label="جست‌وجو در سیگنال‌ها" /></label></div>{loading ? <p className="empty">در حال دریافت…</p> : error ? <p className="empty">{error}</p> : signals.length === 0 ? <p className="empty">سیگنالی با این مشخصات یافت نشد.</p> : <div className="table-wrap"><table><thead><tr><th>عنوان / نماد</th><th>بازار</th><th>جهت</th><th>وضعیت</th><th>آخرین تغییر</th><th>عملیات</th></tr></thead><tbody>{signals.map((signal) => { const status = signalStatusInfo(signal.status); return <tr key={signal.id}><td className="flex items-center gap-3">{mediaUrl(signal.image) && <img className="h-9 w-9 rounded-lg object-cover" src={mediaUrl(signal.image)} alt="" />}<span><strong>{signal.title}</strong><small className="muted block">{signal.symbol}</small></span></td><td>{marketLabels[signal.market] || signal.market}</td><td className={signal.direction === 'buy' ? 'buy' : 'sell'}>{signal.direction === 'buy' ? 'خرید' : 'فروش'}</td><td><span className={status.className}>{status.label}</span>{signal.status === 'rejected' && signal.rejection_reason && <small className="block text-rose-600">{signal.rejection_reason}</small>}</td><td>{formatDateTime(signal.updated_at || signal.created_at) || '—'}</td><td><Link to={`/signals/${signal.id}`} className="btn btn-secondary">مشاهده</Link></td></tr> })}</tbody></table></div>}</div></div>
+}

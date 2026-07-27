@@ -1,0 +1,7 @@
+import { Link } from 'react-router-dom'
+import FeaturePage from '../components/FeaturePage'
+import brokersApi from '../api/brokers.api'
+import { mediaUrl } from '../api/helpers'
+import useRemoteList from '../hooks/useRemoteList'
+import { formatDecimal } from '../utils/formatters'
+export default function BrokersPage() { const { items, loading, error } = useRemoteList(() => brokersApi.list({ ordering: 'sort_order' }), []); return <FeaturePage title="بروکرها" description="بروکرها و صرافی‌های پیشنهادی."><div className="broker-grid">{loading ? 'در حال دریافت…' : error || (items.length ? items.map((item) => <Link to={`/brokers/${item.slug}`} className="broker-card card" key={item.id}>{mediaUrl(item.logo) ? <img className="h-12 w-12 rounded-xl object-contain" src={mediaUrl(item.logo)} alt="" /> : <div className="broker-logo">{item.name?.[0]}</div>}<h2>{item.name}</h2><p>{item.short_description}</p><small>{item.country || '—'} · {item.regulation || 'بدون رگولاتوری ثبت‌شده'}</small><p>حداقل واریز: {formatDecimal(item.minimum_deposit, 0)}</p><p>امتیاز: {item.rating ?? '—'}</p><div className="flex flex-wrap gap-1">{(item.features || []).map((feature) => <span className="status neutral" key={feature}>{feature}</span>)}</div><span className={item.is_active ? 'status success' : 'status danger'}>{item.is_active ? 'فعال' : 'غیرفعال'}</span></Link>) : <p className="empty">بروکری برای نمایش وجود ندارد.</p>)}</div></FeaturePage> }

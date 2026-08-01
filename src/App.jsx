@@ -48,6 +48,12 @@ import HelpCenterPage from './pages/HelpCenterPage'
 import HelpTopicPage from './pages/HelpTopicPage'
 import AiAssistantPage from './pages/AiAssistantPage'
 import AppearanceSettingsPage from './pages/AppearanceSettingsPage'
+import ActivityPage from './pages/ActivityPage'
+import SecurityPage from './pages/SecurityPage'
+import BadgesPage from './pages/BadgesPage'
+import SocialFeedPage from './pages/SocialFeedPage'
+import SavedPostsPage from './pages/SavedPostsPage'
+import BadgeManagementPage from './pages/admin/BadgeManagementPage'
 import './App.css'
 
 export default function App() {
@@ -73,6 +79,9 @@ export default function App() {
         <Route path="profile" element={<ProfilePage />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route path="settings/appearance" element={<AppearanceSettingsPage />} />
+        <Route path="settings/security" element={<SecurityPage />} />
+        <Route path="activity" element={<ActivityPage />} />
+        <Route path="badges" element={<BadgesPage />} />
         <Route path="help" element={<HelpCenterPage />} />
         <Route path="help/:topic" element={<HelpTopicPage />} />
         <Route path="assistant" element={<AiAssistantPage />} />
@@ -95,7 +104,9 @@ export default function App() {
         <Route path="brokers" element={<BrokersPage />} />
         <Route path="brokers/:slug" element={<BrokerDetailPage />} />
         <Route path="admin/brokers" element={<RoleGuard capability="can_manage_content"><BrokerManagementPage /></RoleGuard>} />
-        <Route path="chat" element={<ChatPage />} />
+        <Route path="chat" element={<SocialFeedPage />} />
+        <Route path="chat/saved" element={<SavedPostsPage />} />
+        <Route path="chat/rooms" element={<ChatPage />} />
         <Route path="chat/:slug" element={<ChatRoomPage />} />
         <Route path="admin/chat" element={<RoleGuard capability="can_manage_content"><ChatManagementPage /></RoleGuard>} />
         <Route path="live" element={<LivePage />} />
@@ -108,6 +119,7 @@ export default function App() {
         <Route path="admin/users" element={<RoleGuard capability="can_manage_users"><UserManagementPage /></RoleGuard>} />
         <Route path="admin/upgrade-requests" element={<RoleGuard capability="can_manage_users"><UpgradeManagementPage /></RoleGuard>} />
         <Route path="admin/roles" element={<RoleGuard capability="can_manage_roles"><RolesManagementPage /></RoleGuard>} />
+        <Route path="admin/badges" element={<RoleGuard capability="can_manage_users"><BadgeManagementPage /></RoleGuard>} />
         <Route path="admin/academy" element={<RoleGuard capability="can_teach_academy"><AcademyManagementPage /></RoleGuard>} />
         <Route path="admin/academy/:slug/sessions" element={<RoleGuard capability="can_teach_academy"><AcademySessionsPage /></RoleGuard>} />
       </Route>

@@ -5,6 +5,7 @@ import Pagination from '../components/Pagination'
 import notificationsApi from '../api/notifications.api'
 import { collectionOf } from '../hooks/useRemoteList'
 import { formatDateTime } from '../utils/formatters'
+import { mediaUrl } from '../api/helpers'
 
 export default function NotificationsPage() {
   const navigate = useNavigate()
@@ -40,7 +41,7 @@ export default function NotificationsPage() {
 
   return <FeaturePage title="اعلان‌ها" description="به‌روزرسانی‌ها و پیام‌های حساب شما.">
     <div className="notification-page-toolbar"><button className="notification-close" onClick={() => navigate('/dashboard')}>× بستن</button><button className="btn btn-secondary" onClick={markAll}>خواندن همه</button></div>
-    {loading ? <div className="loading-state" /> : error ? <p className="text-rose-600">{error}</p> : <div className="signal-list">{items.map((item) => <button onClick={() => open(item)} className="signal w-full text-right" key={item.id}><span className="coin">♧</span><span className="signal-main"><strong>{item.title}</strong><small>{item.message} · {formatDateTime(item.created_at)}</small></span><span className={item.is_read ? 'status neutral' : 'status warning'}>{item.is_read ? 'خوانده‌شده' : 'جدید'} · {item.notification_type}</span></button>)}</div>}
+    {loading ? <div className="loading-state" /> : error ? <p className="text-rose-600">{error}</p> : <div className="notification-inbox">{items.map((item) => <button onClick={() => open(item)} className={`inbox-notification priority-${item.priority?.toLowerCase()} ${item.is_read?'':'unread'}`} key={item.id}>{item.image?<img src={mediaUrl(item.image)} alt=""/>:<span className="coin">♧</span>}<span className="signal-main"><small>{item.priority||'NORMAL'} · {formatDateTime(item.created_at)}</small><strong>{item.title}</strong><p>{item.message}</p>{item.action_label&&<b>{item.action_label} ←</b>}</span><i>{item.is_read ? 'خوانده‌شده' : 'جدید'}</i></button>)}</div>}
     <Pagination page={page} count={count} onChange={setPage} />
   </FeaturePage>
 }

@@ -20,6 +20,19 @@ const accountsApi = {
   deleteRole: (slug) => api.delete(`/api/accounts/roles/${slug}/`),
   updateAccessLevel: (id, access_level) => api.patch(`/api/accounts/users/${id}/access-level/`, { access_level }),
   updateCustomRole: (id, custom_role_id) => api.patch(`/api/accounts/users/${id}/custom-role/`, { custom_role_id }),
+  devices: () => api.get('/api/accounts/devices/'),
+  logoutDevice: (id) => api.post(`/api/accounts/devices/${id}/logout/`),
+  logoutOtherDevices: () => api.post('/api/accounts/devices/logout-others/'),
+  myBadges: () => api.get('/api/accounts/badges/mine/'),
+  badges: () => api.get('/api/accounts/badges/'),
+  createBadge: (payload) => api.post('/api/accounts/badges/', payload),
+  updateBadge: (slug, payload) => api.patch(`/api/accounts/badges/${slug}/`, payload),
+  deleteBadge: (slug) => api.delete(`/api/accounts/badges/${slug}/`),
+  userBadges: (id) => api.get(`/api/accounts/users/${id}/badges/`),
+  awardBadge: (id, payload) => api.post(`/api/accounts/users/${id}/badges/`, payload),
+  revokeBadge: (id) => api.delete(`/api/accounts/user-badges/${id}/`),
+  securitySettings: () => api.get('/api/accounts/security/settings/'),
+  updateSecuritySettings: (payload) => api.patch('/api/accounts/security/settings/', payload),
 }
 
 export default accountsApi

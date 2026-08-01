@@ -7,6 +7,7 @@ const livestreamApi = {
   create: (formData) => api.post("/api/livestream/", formData),
   update: (slug, formData) => api.patch(`/api/livestream/${slug}/`, formData),
   remove: (slug) => api.delete(`/api/livestream/${slug}/`),
+  join: (slug) => api.post(`/api/livestream/${slug}/join/`),
 };
 
 export default livestreamApi;

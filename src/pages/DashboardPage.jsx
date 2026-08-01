@@ -1,7 +1,11 @@
 import { Link } from 'react-router-dom'
+import { useEffect, useState } from 'react'
 import { useAuth } from '../auth/AuthProvider'
 import { mediaUrl } from '../api/helpers'
 import { formatWalletDisplay, formatDate } from '../utils/formatters'
+import activityApi from '../api/activity.api'
+import accountsApi from '../api/accounts.api'
+import { collectionOf } from '../hooks/useRemoteList'
 
 const roles = { SUPER_ADMIN: 'مدیر ارشد پلتفرم', ADMIN: 'مدیر سیستم', TRADER: 'تحلیل‌گر بازار', EMPLOYEE: 'کارشناس محتوا', USER: 'کاربر سوکانکس' }
 const number = (value) => Number(value || 0).toLocaleString('fa-IR')
@@ -13,6 +17,8 @@ const modules = [
 ]
 export default function DashboardPage() {
   const { user, dashboard, capabilities } = useAuth()
+  const [activities,setActivities]=useState([]),[badges,setBadges]=useState([])
+  useEffect(()=>{activityApi.recent().then(({data})=>setActivities(collectionOf(data).slice(0,4))).catch(()=>{});accountsApi.myBadges().then(({data})=>setBadges(collectionOf(data).slice(0,3))).catch(()=>{})},[])
   if (!dashboard) return <div className="page"><div className="loading-state">در حال آماده‌سازی فضای اختصاصی شما…</div></div>
   const stats = dashboard.stats || {}; const signals = dashboard.recent_signals || []; const notifications = dashboard.recent_notifications || []; const articles = dashboard.recent_articles || []; const lives = dashboard.upcoming_live_events || []
   const profileFields = [user?.first_name, user?.last_name, user?.email, user?.phone, user?.avatar].filter(Boolean).length
@@ -39,5 +45,6 @@ export default function DashboardPage() {
       <div className="knowledge-panel panel-dark"><div className="panel-title"><div><span>EDITOR'S CHOICE</span><h2>دانش منتخب برای شما</h2></div><Link to="/articles">همه تحلیل‌ها</Link></div><div className="knowledge-list">{articles.slice(0, 3).map((item, index) => <Link to={`/articles/${item.slug}`} key={item.id}><span>0{index + 1}</span>{item.cover_image && <img src={mediaUrl(item.cover_image)} alt="" />}<div><small>{formatDate(item.published_at || item.created_at)}</small><h3>{item.title}</h3><p>{item.summary}</p></div><b>←</b></Link>)}</div></div>
       <aside className="notice-panel panel-dark"><div className="panel-title"><div><span>NOTIFICATIONS</span><h2>تازه‌ترین اعلان‌ها</h2></div><Link to="/notifications">{number(stats.unread_notifications)} خوانده‌نشده</Link></div><div>{notifications.slice(0, 4).map((item) => <Link to={`/notifications/${item.id}`} key={item.id}><span className={!item.is_read ? 'unread-dot' : ''} /><div><b>{item.title}</b><p>{item.message}</p><small>{formatDate(item.created_at)}</small></div></Link>)}</div></aside>
     </section>
+    <section className="dashboard-personal-grid"><div className="recent-activity-widget panel-dark"><header><div><small>RECENT ACTIVITY</small><h2>فعالیت‌های اخیر</h2></div><Link to="/activity">مشاهده ۲۵ فعالیت</Link></header>{activities.map(item=><article key={item.id}><span>⌁</span><div><b>{item.title}</b><p>{item.description||item.activity_type}</p></div><small>{formatDate(item.created_at)}</small></article>)}</div><div className="dashboard-badges panel-dark"><header><div><small>ACHIEVEMENTS</small><h2>دستاوردهای شما</h2></div><Link to="/badges">همه نشان‌ها</Link></header><div>{badges.map(item=><article key={item.id}>{item.badge?.icon?<img src={mediaUrl(item.badge.icon)} alt=""/>:<span>◆</span>}<b>{item.badge?.name}</b></article>)}</div></div></section>
   </div>
 }

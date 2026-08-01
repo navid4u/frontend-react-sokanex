@@ -20,7 +20,7 @@ const Icon = ({ name }) => {
 
 const mainNav = [
   ['dashboard', 'خانه', 'home', 'نمای کلی و شخصی‌سازی‌شده'], ['signals', 'سیگنال‌ها', 'signal', 'فرصت‌های منتخب بازار'], ['assistant', 'دستیار هوشمند', 'academy', 'به‌زودی در سوکانکس'], ['academy', 'آموزش', 'academy', 'مسیر رشد حرفه‌ای'], ['articles', 'اخبار و تحلیل‌ها', 'article', 'دانش و دیدگاه بازار'],
-  ['videos', 'ویدیوها', 'video', 'آموزش‌های تصویری'], ['brokers', 'بروکرها', 'broker', 'بررسی خدمات مالی'], ['wallet', 'کیف پول', 'wallet', 'به‌زودی در سوکانکس'], ['chat', 'گفت‌وگو', 'chat', 'جامعه معامله‌گران'], ['live', 'پخش زنده', 'live', 'رویدادهای آنلاین'], ['help', 'مرکز راهنما', 'settings', 'پاسخ به پرسش‌های شما'],
+  ['videos', 'ویدیوها', 'video', 'آموزش‌های تصویری'], ['brokers', 'بروکرها', 'broker', 'بررسی خدمات مالی'], ['wallet', 'کیف پول', 'wallet', 'به‌زودی در سوکانکس'], ['chat', 'جامعه معامله‌گران', 'chat', 'شبکه اجتماعی تخصصی بازار'], ['live', 'پخش زنده', 'live', 'رویدادهای آنلاین'], ['help', 'مرکز راهنما', 'settings', 'پاسخ به پرسش‌های شما'],
 ]
 const routeNames = { dashboard: 'خانه', signals: 'سیگنال‌ها', assistant: 'دستیار هوشمند', academy: 'آموزش', articles: 'اخبار و تحلیل‌ها', videos: 'ویدیوها', brokers: 'بروکرها', wallet: 'کیف پول', chat: 'گفت‌وگو', help: 'مرکز راهنما', live: 'پخش زنده', notifications: 'اعلان‌ها', profile: 'حساب کاربری', settings: 'تنظیمات', upgrade: 'ارتقای حساب', admin: 'مدیریت' }
 
@@ -35,7 +35,7 @@ export default function AppLayout() {
     [can('can_manage_content'), 'admin/videos', 'مدیریت ویدیوها'], [can('can_manage_content'), 'admin/live', 'مدیریت پخش زنده'],
     [can('can_manage_content'), 'admin/brokers', 'مدیریت بروکرها'], [can('can_manage_content'), 'admin/chat', 'مدیریت گفت‌وگوها'],
     [can('can_manage_content'), 'admin/notifications', 'مدیریت اعلان‌ها'], [can('can_manage_users'), 'admin/upgrade-requests', 'درخواست‌های ارتقا'],
-    [can('can_manage_users'), 'admin/users', 'مدیریت کاربران'], [can('can_manage_roles'), 'admin/roles', 'نقش‌های سفارشی'],
+    [can('can_manage_users'), 'admin/users', 'مدیریت کاربران'], [can('can_manage_roles'), 'admin/roles', 'نقش‌های سفارشی'], [can('can_manage_users'), 'admin/badges', 'مدیریت نشان‌ها'],
   ].filter(([visible]) => visible), [can])
   const crumbs = location.pathname.split('/').filter(Boolean)
   const crumbLabel = (crumb, index) => {

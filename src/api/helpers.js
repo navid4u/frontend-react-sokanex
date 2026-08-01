@@ -14,7 +14,7 @@ export const mediaUrl = (value) => {
 
 export const toFormData = (values) => {
   const data = new FormData()
-  const fileFields = new Set(['avatar', 'image', 'cover_image', 'thumbnail', 'logo', 'attachment'])
+  const fileFields = new Set(['avatar', 'image', 'cover_image', 'thumbnail', 'logo', 'attachment', 'video', 'video_file', 'icon'])
   Object.entries(values).forEach(([key, value]) => {
     if (value === undefined || value === null || value === '') return
     if (fileFields.has(key) && typeof value === 'string') return

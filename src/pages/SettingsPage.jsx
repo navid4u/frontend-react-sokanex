@@ -33,6 +33,7 @@ export default function SettingsPage() {
       <div className="settings-gear" aria-hidden="true"><i>⚙</i><span /></div>
     </section>
     <Link className="appearance-entry" to="/settings/appearance"><span>⌁</span><div><h2>شخصی‌سازی ظاهر</h2><p>رنگ اصلی، اندازه متن و سبک نمایش اپلیکیشن</p></div><b>‹</b></Link>
+    <section className="settings-primary-links"><Link to="/settings/security"><span>◇</span><div><h2>امنیت و دستگاه‌ها</h2><p>نشست‌های فعال، دستگاه‌های متصل و سیاست ورود</p></div><b>‹</b></Link><Link to="/activity"><span>⌁</span><div><h2>فعالیت‌های اخیر</h2><p>۲۵ رویداد اخیر حساب با تاریخ و جزئیات</p></div><b>‹</b></Link><Link to="/badges"><span>♛</span><div><h2>نشان‌ها و دستاوردها</h2><p>افتخارات و مسیر رشد حرفه‌ای شما</p></div><b>‹</b></Link></section>
     <section className="settings-grid">
       {options.map(([key, title, description, icon]) => <article className={`settings-option ${preferences[key] ? 'active' : ''}`} key={key}>
         <span className="settings-option-icon">{icon}</span>

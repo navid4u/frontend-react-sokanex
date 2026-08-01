@@ -11,6 +11,9 @@ const academyApi = {
   createSession: (slug, payload) => api.post(`/api/academy/courses/${slug}/sessions/`, payload),
   updateSession: (id, payload) => api.patch(`/api/academy/sessions/${id}/`, payload),
   removeSession: (id) => api.delete(`/api/academy/sessions/${id}/`),
+  enrollments: () => api.get('/api/academy/enrollments/'),
+  enroll: (slug) => api.post(`/api/academy/courses/${slug}/enroll/`),
+  sessionProgress: (id, payload) => api.patch(`/api/academy/sessions/${id}/progress/`, payload),
 }
 
 export default academyApi

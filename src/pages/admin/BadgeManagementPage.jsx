@@ -1,3 +1,133 @@
-import { useEffect,useState } from 'react';import accountsApi from '../../api/accounts.api';import { collectionOf } from '../../hooks/useRemoteList';import { mediaUrl,toFormData } from '../../api/helpers';import { emitFeedback } from '../../components/FeedbackProvider';
-const blank={name:'',description:'',color:'#8c54e8',icon:null,is_active:true}
-export default function BadgeManagementPage(){const[items,setItems]=useState([]),[users,setUsers]=useState([]),[form,setForm]=useState(blank),[editing,setEditing]=useState(null),[award,setAward]=useState({user:'',badge_id:'',note:''}),[error,setError]=useState('');const load=()=>Promise.all([accountsApi.badges(),accountsApi.users({page_size:100})]).then(([b,u])=>{setItems(collectionOf(b.data));setUsers(collectionOf(u.data))}).catch(e=>setError(e?.response?.data?.detail||'اطلاعات نشان‌ها دریافت نشد.'));useEffect(()=>{load()},[]);const save=async e=>{e.preventDefault();try{editing?await accountsApi.updateBadge(editing,toFormData(form)):await accountsApi.createBadge(toFormData(form));setForm(blank);setEditing(null);load();emitFeedback({type:'success',title:'نشان ذخیره شد',message:'اطلاعات دستاورد با موفقیت ثبت شد.'})}catch(e){setError(e?.response?.data?.detail||'ذخیره نشان انجام نشد.')}};const give=async e=>{e.preventDefault();try{await accountsApi.awardBadge(award.user,{badge_id:Number(award.badge_id),note:award.note});setAward({user:'',badge_id:'',note:''});emitFeedback({type:'success',title:'نشان اعطا شد',message:'دستاورد به پروفایل کاربر اضافه شد.'})}catch(e){setError(e?.response?.data?.detail||'اعطای نشان انجام نشد.')}};return <div className="page badge-admin" dir="rtl"><header className="neo-page-head"><div><small>ACHIEVEMENT STUDIO</small><h1>مدیریت نشان‌ها</h1><p>تعریف دستاورد و اعطای آن به اعضای جامعه.</p></div><span>♛</span></header>{error&&<p className="form-server-error">{error}</p>}<section className="badge-admin-layout"><form className="badge-editor" onSubmit={save}><h2>{editing?'ویرایش نشان':'نشان جدید'}</h2><label>عنوان<input required value={form.name} onChange={e=>setForm({...form,name:e.target.value})}/></label><label>توضیحات<textarea rows="3" value={form.description} onChange={e=>setForm({...form,description:e.target.value})}/></label><div><label>رنگ<input type="color" value={form.color} onChange={e=>setForm({...form,color:e.target.value})}/></label><label>آیکون<input type="file" accept="image/*" onChange={e=>setForm({...form,icon:e.target.files?.[0]||form.icon})}/></label></div><button className="create-user">ذخیره نشان</button></form><form className="badge-award" onSubmit={give}><h2>اعطای دستاورد</h2><label>کاربر<select required value={award.user} onChange={e=>setAward({...award,user:e.target.value})}><option value="">انتخاب کاربر</option>{users.map(u=><option value={u.id} key={u.id}>{[u.first_name,u.last_name].filter(Boolean).join(' ')||u.username}</option>)}</select></label><label>نشان<select required value={award.badge_id} onChange={e=>setAward({...award,badge_id:e.target.value})}><option value="">انتخاب نشان</option>{items.map(b=><option value={b.id} key={b.id}>{b.name}</option>)}</select></label><label>یادداشت<input value={award.note} onChange={e=>setAward({...award,note:e.target.value})}/></label><button>اعطای نشان</button></form></section><div className="badge-admin-grid">{items.map(b=><article key={b.id} style={{'--badge-color':b.color}}>{b.icon?<img src={mediaUrl(b.icon)} alt=""/>:<span>◆</span>}<div><h2>{b.name}</h2><p>{b.description}</p></div><nav><button onClick={()=>{setEditing(b.slug);setForm({...b,icon:b.icon||null})}}>ویرایش</button><button onClick={async()=>{if(window.confirm('نشان حذف شود؟')){await accountsApi.deleteBadge(b.slug);load()}}}>حذف</button></nav></article>)}</div></div>}
+import { useCallback, useEffect, useState } from 'react'
+import accountsApi from '../../api/accounts.api'
+import { collectionOf } from '../../hooks/useRemoteList'
+import { fieldErrors, mediaUrl, toFormData } from '../../api/helpers'
+import { emitFeedback } from '../../components/FeedbackProvider'
+import UserAutocomplete from '../../components/UserAutocomplete'
+
+const blank = { name: '', description: '', color: '#8c54e8', icon: null, is_active: true }
+const blankAward = { user: '', badge_id: '', note: '' }
+
+export default function BadgeManagementPage() {
+  const [items, setItems] = useState([])
+  const [form, setForm] = useState(blank)
+  const [editing, setEditing] = useState(null)
+  const [award, setAward] = useState(blankAward)
+  const [errors, setErrors] = useState({})
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+
+  const loadBadges = useCallback(async () => {
+    try {
+      const { data } = await accountsApi.badges()
+      setItems(collectionOf(data))
+      setErrors((current) => ({ ...current, _form: undefined }))
+    } catch (error) {
+      setErrors(fieldErrors(error))
+    }
+  }, [])
+
+  useEffect(() => {
+    const initialize = async () => {
+      await loadBadges()
+      setLoading(false)
+    }
+    initialize()
+  }, [loadBadges])
+
+  const chooseIcon = (file) => {
+    if (!file) return
+    if (!file.type.startsWith('image/')) {
+      setErrors({ icon: 'فایل انتخاب‌شده باید تصویر باشد.' })
+      return
+    }
+    if (file.size > 4 * 1024 * 1024) {
+      setErrors({ icon: 'حجم آیکون نباید بیشتر از ۴ مگابایت باشد.' })
+      return
+    }
+    setErrors({})
+    setForm((current) => ({ ...current, icon: file }))
+  }
+
+  const save = async (event) => {
+    event.preventDefault()
+    setSaving(true)
+    setErrors({})
+    const payload = {
+      name: form.name.trim(),
+      description: form.description.trim(),
+      color: form.color,
+      is_active: form.is_active,
+      icon: form.icon,
+    }
+    try {
+      if (editing) await accountsApi.updateBadge(editing, toFormData(payload))
+      else await accountsApi.createBadge(toFormData(payload))
+      setForm(blank)
+      setEditing(null)
+      await loadBadges()
+      emitFeedback({ type: 'success', title: 'نشان ذخیره شد', message: 'اطلاعات دستاورد با موفقیت ثبت شد.' })
+    } catch (error) {
+      setErrors(fieldErrors(error))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const give = async (event) => {
+    event.preventDefault()
+    setErrors({})
+    try {
+      await accountsApi.awardBadge(award.user.id, { badge_id: Number(award.badge_id), note: award.note.trim() })
+      setAward(blankAward)
+      emitFeedback({ type: 'success', title: 'نشان اعطا شد', message: 'دستاورد به پروفایل کاربر اضافه شد.' })
+    } catch (error) {
+      setErrors(fieldErrors(error))
+    }
+  }
+
+  const startEdit = (badge) => {
+    setEditing(badge.slug)
+    setForm({
+      name: badge.name || '',
+      description: badge.description || '',
+      color: badge.color || '#8c54e8',
+      icon: badge.icon || null,
+      is_active: badge.is_active !== false,
+    })
+    setErrors({})
+  }
+
+  return <div className="page badge-admin" dir="rtl">
+    <header className="neo-page-head"><div><small>ACHIEVEMENT STUDIO</small><h1>مدیریت نشان‌ها</h1><p>تعریف دستاورد و اعطای آن به اعضای جامعه.</p></div><span>♛</span></header>
+    {errors._form && <p className="form-server-error">{errors._form}</p>}
+    <section className="badge-admin-layout">
+      <form className="badge-editor" onSubmit={save}>
+        <h2>{editing ? 'ویرایش نشان' : 'نشان جدید'}</h2>
+        <label>عنوان<input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })}/>{errors.name && <small>{errors.name}</small>}</label>
+        <label>توضیحات<textarea rows="3" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })}/>{errors.description && <small>{errors.description}</small>}</label>
+        <div>
+          <label>رنگ<input type="color" value={form.color} onChange={(e) => setForm({ ...form, color: e.target.value })}/></label>
+          <label>آیکون<input type="file" accept="image/*" onChange={(e) => chooseIcon(e.target.files?.[0])}/>{errors.icon && <small>{errors.icon}</small>}</label>
+        </div>
+        {form.icon && !(form.icon instanceof File) && <img className="badge-icon-preview" src={mediaUrl(form.icon)} alt="آیکون فعلی نشان"/>}
+        <label><input type="checkbox" checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })}/> نشان فعال باشد</label>
+        <button className="create-user" disabled={saving}>{saving ? 'در حال ذخیره…' : 'ذخیره نشان'}</button>
+      </form>
+      <form className="badge-award" onSubmit={give}>
+        <h2>اعطای دستاورد</h2>
+        <UserAutocomplete required value={award.user || null} onChange={(user) => setAward({ ...award, user: user || '' })}/>
+        <label>نشان<select required value={award.badge_id} disabled={!items.length} onChange={(e) => setAward({ ...award, badge_id: e.target.value })}><option value="">{items.length ? 'انتخاب نشان' : 'ابتدا یک نشان بسازید'}</option>{items.map((badge) => <option value={badge.id} key={badge.id}>{badge.name}</option>)}</select></label>
+        <label>یادداشت<input value={award.note} onChange={(e) => setAward({ ...award, note: e.target.value })}/>{errors.note && <small>{errors.note}</small>}</label>
+        <button disabled={!award.user || !items.length}>اعطای نشان</button>
+      </form>
+    </section>
+    {loading && <div className="app-spinner" aria-label="در حال دریافت اطلاعات"/>}
+    {!loading && !items.length && !errors._form && <p className="empty">هنوز نشانی تعریف نشده است.</p>}
+    <div className="badge-admin-grid">{items.map((badge) => <article key={badge.id} style={{ '--badge-color': badge.color }}>
+      {badge.icon ? <img src={mediaUrl(badge.icon)} alt=""/> : <span>◆</span>}
+      <div><h2>{badge.name}</h2><p>{badge.description}</p></div>
+      <nav><button onClick={() => startEdit(badge)}>ویرایش</button><button onClick={async () => { if (window.confirm('نشان حذف شود؟')) { await accountsApi.deleteBadge(badge.slug); loadBadges() } }}>حذف</button></nav>
+    </article>)}</div>
+  </div>
+}

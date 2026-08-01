@@ -5,6 +5,7 @@ import { collectionOf } from '../../hooks/useRemoteList'
 import { fieldErrors } from '../../api/helpers'
 
 const roleLabels = { SUPER_ADMIN: 'سوپرادمین', ADMIN: 'مدیر', TRADER: 'تریدر', EMPLOYEE: 'کارمند', USER: 'کاربر' }
+const rolesWithAccessLevel = new Set(['USER', 'EMPLOYEE'])
 const blank = { username: '', email: '', password: '', first_name: '', last_name: '', phone: '', role: 'USER', access_level: 1, custom_role: null, is_active: true, is_verified: false }
 const detailLabels = {
   bio: 'درباره کاربر', birth_date: 'تاریخ تولد', gender: 'جنسیت', country: 'کشور', city: 'شهر', address: 'آدرس',
@@ -54,6 +55,7 @@ export default function UserManagementPage() {
     event.preventDefault(); setSaving(true); setFormErrors({})
     const payload = {
       ...form,
+      access_level: rolesWithAccessLevel.has(form.role) ? form.access_level : 1,
       username: form.username.trim().toLowerCase(),
       email: form.email.trim().toLowerCase(),
       phone: form.phone.trim(),
@@ -78,7 +80,7 @@ export default function UserManagementPage() {
     {error && <p className="form-error">{error}</p>}
     <div className="card table-card"><div className="table-toolbar"><label className="search"><span>⌕</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="جست‌وجوی نام، نام کاربری یا ایمیل…" /></label></div>
       {loading ? <div className="loading-state" aria-label="در حال دریافت کاربران"/> : <div className="table-wrap"><table><thead><tr><th>کاربر</th><th>ایمیل</th><th>نقش</th><th>سطح</th><th>نقش سفارشی</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>
-        {filtered.map((row) => <tr key={row.id}><td><b>{row.first_name} {row.last_name}</b><small>@{row.username}</small></td><td>{row.email}</td><td><span className="role-cell">{roleLabels[row.role] || row.role}</span></td><td><span className="level-cell">L{row.access_level || 1}</span></td><td>{row.custom_role?.name || '—'}</td><td><span className={row.is_active ? 'status success' : 'status danger'}><i>{row.is_active ? '✓' : '!'}</i>{row.is_active ? 'فعال' : 'غیرفعال'}</span></td>
+        {filtered.map((row) => <tr key={row.id}><td><b>{row.first_name} {row.last_name}</b><small>@{row.username}</small></td><td>{row.email}</td><td><span className="role-cell">{roleLabels[row.role] || row.role}</span></td><td>{rolesWithAccessLevel.has(row.role) ? <span className="level-cell">L{row.access_level || 1}</span> : '—'}</td><td>{row.custom_role?.name || '—'}</td><td><span className={row.is_active ? 'status success' : 'status danger'}><i>{row.is_active ? '✓' : '!'}</i>{row.is_active ? 'فعال' : 'غیرفعال'}</span></td>
           <td><div className="table-action-group"><button className="table-icon-action action-view" title="مشاهده و ویرایش" onClick={() => openEdit(row)}><EyeIcon/><span>مشاهده</span></button><button className="table-icon-action action-edit" title="ویرایش" onClick={() => openEdit(row)}><EditIcon/></button><button className="table-icon-action action-delete" title="حذف" disabled={row.id === currentUser?.id} onClick={() => remove(row)}><TrashIcon/></button></div></td></tr>)}
       </tbody></table></div>}
     </div>
@@ -94,8 +96,8 @@ export default function UserManagementPage() {
           <label>نام خانوادگی<input value={form.last_name || ''} onChange={(event) => change('last_name', event.target.value)}/></label>
           <label>شماره تلفن<input value={form.phone || ''} onChange={(event) => change('phone', event.target.value)}/>{formErrors.phone && <small>{formErrors.phone}</small>}</label>
           <label>{drawer.mode === 'create' ? 'رمز عبور' : 'رمز جدید (اختیاری)'}<input required={drawer.mode === 'create'} type="password" value={form.password} onChange={(event) => change('password', event.target.value)}/>{formErrors.password && <small>{formErrors.password}</small>}</label>
-          <label>نقش سیستمی<select value={form.role} onChange={(event) => change('role', event.target.value)}>{Object.entries(roleLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
-          <label>سطح دسترسی<select value={form.access_level} onChange={(event) => change('access_level', Number(event.target.value))}>{[1,2,3,4,5].map((level) => <option key={level} value={level}>سطح {level}</option>)}</select></label>
+          <label>نقش سیستمی<select value={form.role} onChange={(event) => { const role = event.target.value; setForm((current) => ({ ...current, role, access_level: rolesWithAccessLevel.has(role) ? current.access_level : 1 })) }}>{Object.entries(roleLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
+          {rolesWithAccessLevel.has(form.role) && <label>سطح دسترسی<select value={form.access_level} onChange={(event) => change('access_level', Number(event.target.value))}>{[1,2,3,4,5].map((level) => <option key={level} value={level}>سطح {level}</option>)}</select></label>}
           <label>نقش سفارشی<select value={form.custom_role || ''} onChange={(event) => change('custom_role', event.target.value ? Number(event.target.value) : null)}><option value="">{roles.length ? 'بدون نقش سفارشی' : 'هنوز نقشی تعریف نشده'}</option>{roles.filter((role) => role.is_active).map((role) => <option key={role.id} value={role.id}>{role.name}</option>)}</select></label>
           <div className="user-checks"><label><input type="checkbox" checked={form.is_active} onChange={(event) => change('is_active', event.target.checked)}/><span>حساب فعال</span></label><label><input type="checkbox" checked={form.is_verified} onChange={(event) => change('is_verified', event.target.checked)}/><span>حساب تأییدشده</span></label></div>
         </div>

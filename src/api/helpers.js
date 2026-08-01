@@ -27,7 +27,14 @@ export const toFormData = (values) => {
 
 export const fieldErrors = (error) => {
   const payload = error?.response?.data
-  if (!payload || typeof payload !== 'object') return { _form: error?.code === 'ERR_NETWORK' ? 'ارتباط با سرور برقرار نشد.' : 'پاسخ معتبر از سرور دریافت نشد.' }
+  const status = error?.response?.status
+  if (!payload || typeof payload !== 'object') {
+    if (status === 413) return { _form: 'حجم فایل از محدودیت مجاز سرور بیشتر است.' }
+    if (status === 403) return { _form: 'مجوز انجام این عملیات برای حساب شما فعال نیست.' }
+    if (status === 404) return { _form: 'مسیر این قابلیت در نسخه فعلی سرور پیدا نشد.' }
+    if (status === 502 || status === 503 || status === 504) return { _form: 'سرویس بک‌اند موقتاً در دسترس نیست. وضعیت Gunicorn و پراکسی سرور را بررسی کنید.' }
+    return { _form: error?.code === 'ERR_NETWORK' ? 'ارتباط با سرور برقرار نشد.' : 'پاسخ معتبر از سرور دریافت نشد.' }
+  }
   const errors = payload.errors && typeof payload.errors === 'object' ? payload.errors : payload
   return Object.fromEntries(Object.entries(errors).map(([key, value]) => [key === 'detail' || key === 'message' ? '_form' : key, Array.isArray(value) ? value.join(' ') : typeof value === 'object' ? Object.values(value).flat().join(' ') : String(value)]))
 }

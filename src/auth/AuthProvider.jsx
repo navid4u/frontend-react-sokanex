@@ -79,6 +79,7 @@ export function AuthProvider({ children }) {
         break
       } catch (error) {
         lastError = error
+        if (error?.response?.status !== 401) break
       }
     }
     if (!response) throw lastError

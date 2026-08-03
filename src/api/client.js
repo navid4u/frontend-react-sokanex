@@ -38,7 +38,9 @@ api.interceptors.response.use(
     if (!originalRequest?.skipFeedback && !isSilentAuthRequest(url) && ['post', 'patch', 'put', 'delete'].includes(method) && error.response?.status !== 401) {
       window.dispatchEvent(new CustomEvent('sokanex:feedback', { detail: { type: 'error', title: 'عملیات انجام نشد', message: getApiError(error) } }))
     }
-    if (error.response?.status !== 401 || originalRequest?._retry) return Promise.reject(error)
+    // Login/logout failures must be returned to their own forms. A stale token
+    // must never trigger a refresh-and-retry cycle for the token endpoint.
+    if (error.response?.status !== 401 || originalRequest?._retry || isSilentAuthRequest(url)) return Promise.reject(error)
     if (isRefreshing) return new Promise((resolve, reject) => failedQueue.push({ resolve, reject })).then((token) => { originalRequest.headers.Authorization = `Bearer ${token}`; return api(originalRequest) })
     originalRequest._retry = true; isRefreshing = true
     const refresh = localStorage.getItem('refresh_token')
@@ -46,7 +48,9 @@ api.interceptors.response.use(
     try {
       const client = useMockApi ? api : axios
       const { data } = await client.post(useMockApi ? '/api/token/refresh/' : `${API_BASE_URL}/api/token/refresh/`, { refresh })
-      localStorage.setItem('access_token', data.access); processQueue(null, data.access); originalRequest.headers.Authorization = `Bearer ${data.access}`
+      const payload = data?.data || data
+      if (!payload?.access) throw new Error('Token refresh response is incomplete')
+      localStorage.setItem('access_token', payload.access); processQueue(null, payload.access); originalRequest.headers.Authorization = `Bearer ${payload.access}`
       return api(originalRequest)
     } catch (refreshError) {
       processQueue(refreshError); ['access_token', 'refresh_token', 'mock_role', 'mock_username'].forEach((key) => localStorage.removeItem(key)); window.location.assign('/login'); return Promise.reject(refreshError)

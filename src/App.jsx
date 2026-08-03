@@ -43,7 +43,6 @@ import AcademyManagementPage from './pages/admin/AcademyManagementPage'
 import AcademySessionsPage from './pages/admin/AcademySessionsPage'
 import PwaUpdater from './components/PwaUpdater'
 import SettingsPage from './pages/SettingsPage'
-import IntroPage from './pages/IntroPage'
 import HelpCenterPage from './pages/HelpCenterPage'
 import HelpTopicPage from './pages/HelpTopicPage'
 import AiAssistantPage from './pages/AiAssistantPage'
@@ -54,6 +53,7 @@ import BadgesPage from './pages/BadgesPage'
 import SocialFeedPage from './pages/SocialFeedPage'
 import SavedPostsPage from './pages/SavedPostsPage'
 import BadgeManagementPage from './pages/admin/BadgeManagementPage'
+import AdminPanelPage from './pages/admin/AdminPanelPage'
 import './App.css'
 
 export default function App() {
@@ -69,12 +69,13 @@ export default function App() {
 
   return <>
     <Routes>
-      <Route path="/" element={<IntroPage />} />
-      <Route path="/welcome" element={<IntroPage />} />
-      <Route path="/start" element={<Navigate to="/" replace />} />
+      <Route path="/" element={<Navigate to="/login" replace />} />
+      <Route path="/welcome" element={<Navigate to="/login" replace />} />
+      <Route path="/start" element={<Navigate to="/login" replace />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
+        <Route path="admin" element={<AdminPanelPage />} />
         <Route path="dashboard" element={<DashboardPage />} />
         <Route path="profile" element={<ProfilePage />} />
         <Route path="settings" element={<SettingsPage />} />

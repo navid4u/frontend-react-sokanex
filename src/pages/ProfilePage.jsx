@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import accountsApi from '../api/accounts.api'
 import { fieldErrors, mediaUrl, toFormData } from '../api/helpers'
@@ -129,6 +130,8 @@ export default function ProfilePage() {
         <article className="completion-stat"><div style={{ '--completion': `${completion * 3.6}deg` }}><b>{completion}٪</b></div><span>تکمیل پروفایل</span></article>
       </div>
     </section>
+
+    <section className="account-hub-links"><Link to="/upgrade"><span>♛</span><div><b>اشتراک و سطح دسترسی</b><small>مشاهده پلن و درخواست ارتقا</small></div></Link><Link to="/activity"><span>⌁</span><div><b>فعالیت‌های اخیر</b><small>۲۵ رویداد آخر حساب شما</small></div></Link><Link to="/badges"><span>◆</span><div><b>نشان‌ها و دستاوردها</b><small>افتخارات و مسیر رشد شما</small></div></Link><Link to="/settings/security"><span>◇</span><div><b>امنیت حساب</b><small>دستگاه‌ها و نشست‌های فعال</small></div></Link></section>
 
     {serverUnavailable && <div className="profile-server-note"><b>اطلاعات پایه قابل ویرایش است</b><span>ذخیره بخش اطلاعات تکمیلی موقتاً در دسترس نیست. همچنان می‌توانید نام، تلفن و تصویر حساب خود را به‌روزرسانی کنید.</span></div>}
 

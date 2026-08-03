@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import { useAuth } from '../auth/AuthProvider'
 import notificationsApi from '../api/notifications.api'
 import { mediaUrl } from '../api/helpers'
+import { applyTheme } from '../theme/ThemeProvider'
 
 const Icon = ({ name }) => {
   const paths = {
@@ -13,23 +14,30 @@ const Icon = ({ name }) => {
     live: 'M8 8a6 6 0 0 0 0 8M5 5a10 10 0 0 0 0 14M16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14M12 10v4',
     bell: 'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4', user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21a8 8 0 0 1 16 0',
     menu: 'M4 7h16M4 12h16M4 17h16', close: 'M5 5l14 14M19 5 5 19', moon: 'M20 15a8 8 0 0 1-11-11 8 8 0 1 0 11 11',
-    settings: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1',
+    settings: 'M14.7 6.3a4.1 4.1 0 0 0-5 5L3.5 17.5a2.1 2.1 0 0 0 3 3l6.2-6.2a4.1 4.1 0 0 0 5-5l-2.6 2.6-3-3z',
   }
   return <svg viewBox="0 0 24 24" aria-hidden="true"><path d={paths[name] || paths.home} /></svg>
 }
 
 const mainNav = [
   ['dashboard', 'خانه', 'home', 'نمای کلی و شخصی‌سازی‌شده'], ['signals', 'سیگنال‌ها', 'signal', 'فرصت‌های منتخب بازار'], ['assistant', 'دستیار هوشمند', 'academy', 'به‌زودی در سوکانکس'], ['academy', 'آموزش', 'academy', 'مسیر رشد حرفه‌ای'], ['articles', 'اخبار و تحلیل‌ها', 'article', 'دانش و دیدگاه بازار'],
-  ['videos', 'ویدیوها', 'video', 'آموزش‌های تصویری'], ['brokers', 'بروکرها', 'broker', 'بررسی خدمات مالی'], ['wallet', 'کیف پول', 'wallet', 'به‌زودی در سوکانکس'], ['chat', 'جامعه معامله‌گران', 'chat', 'شبکه اجتماعی تخصصی بازار'], ['live', 'پخش زنده', 'live', 'رویدادهای آنلاین'], ['help', 'مرکز راهنما', 'settings', 'پاسخ به پرسش‌های شما'],
+  ['videos', 'ویدیوها', 'video', 'آموزش‌های تصویری'], ['brokers', 'بروکرها', 'broker', 'بررسی خدمات مالی'], ['wallet', 'کیف پول', 'wallet', 'به‌زودی در سوکانکس'], ['chat', 'شبکه اجتماعی', 'chat', 'شبکه اجتماعی تخصصی بازار'], ['live', 'پخش زنده', 'live', 'رویدادهای آنلاین'], ['help', 'مرکز راهنما', 'settings', 'پاسخ به پرسش‌های شما'],
 ]
 const routeNames = { dashboard: 'خانه', signals: 'سیگنال‌ها', assistant: 'دستیار هوشمند', academy: 'آموزش', articles: 'اخبار و تحلیل‌ها', videos: 'ویدیوها', brokers: 'بروکرها', wallet: 'کیف پول', chat: 'گفت‌وگو', help: 'مرکز راهنما', live: 'پخش زنده', notifications: 'اعلان‌ها', profile: 'حساب کاربری', settings: 'تنظیمات', upgrade: 'ارتقای حساب', admin: 'مدیریت' }
 
 export default function AppLayout() {
   const { user, logout, can } = useAuth()
   const [unread, setUnread] = useState(0); const [menuOpen, setMenuOpen] = useState(false)
+  const [theme, setTheme] = useState(() => localStorage.getItem('sokanex-theme') || 'light')
   const navigate = useNavigate(); const location = useLocation()
   useEffect(() => { notificationsApi.unreadCount().then(({ data }) => { const value = data?.data || data; setUnread(value?.count ?? value?.unread_count ?? 0) }).catch(() => {}) }, [location.pathname])
-  const management = useMemo(() => [
+  const toggleTheme = () => {
+    const nextTheme = document.documentElement.classList.contains('dark') ? 'light' : 'dark'
+    localStorage.setItem('sokanex-theme', nextTheme)
+    setTheme(nextTheme)
+    applyTheme(nextTheme)
+  }
+  const managementAccess = useMemo(() => [
     [can('can_submit_signals'), 'my-signals', 'سیگنال‌های من'], [can('can_review_signals'), 'admin/signals/pending', 'بررسی سیگنال‌ها'],
     [can('can_teach_academy'), 'admin/academy', 'مدیریت آکادمی'], [can('can_manage_content'), 'admin/articles', 'مدیریت مقالات'],
     [can('can_manage_content'), 'admin/videos', 'مدیریت ویدیوها'], [can('can_manage_content'), 'admin/live', 'مدیریت پخش زنده'],
@@ -37,6 +45,7 @@ export default function AppLayout() {
     [can('can_manage_content'), 'admin/notifications', 'مدیریت اعلان‌ها'], [can('can_manage_users'), 'admin/upgrade-requests', 'درخواست‌های ارتقا'],
     [can('can_manage_users'), 'admin/users', 'مدیریت کاربران'], [can('can_manage_roles'), 'admin/roles', 'نقش‌های سفارشی'], [can('can_manage_users'), 'admin/badges', 'مدیریت نشان‌ها'],
   ].filter(([visible]) => visible), [can])
+  const management = managementAccess.length ? [[true, 'admin', 'پنل مدیریت']] : []
   const crumbs = location.pathname.split('/').filter(Boolean)
   const crumbLabel = (crumb, index) => {
     if (routeNames[crumb]) return routeNames[crumb]
@@ -55,9 +64,9 @@ export default function AppLayout() {
         <button className="hamburger" onClick={() => setMenuOpen(true)} aria-label="باز کردن منو"><Icon name="menu" /></button>
         <div className="breadcrumbs"><Link to="/dashboard">صفحه اصلی</Link>{crumbs.map((crumb, index) => <span key={`${crumb}-${index}`}>‹ {index === crumbs.length - 1 ? <b>{crumbLabel(crumb, index)}</b> : <Link to={`/${crumbs.slice(0, index + 1).join('/')}`}>{crumbLabel(crumb, index)}</Link>}</span>)}</div>
         <Link to="/dashboard" className="mobile-logo"><img src="/brand/logo-dark.png" alt="سوکانکس" /></Link>
-        <div className="header-actions"><Link to="/settings" className="header-settings" aria-label="تنظیمات"><Icon name="settings" /></Link><Link to="/notifications" className="header-bell" aria-label="اعلان‌ها"><Icon name="bell" />{unread > 0 && <i>{unread > 99 ? '۹۹+' : unread.toLocaleString('fa-IR')}</i>}</Link></div>
+        <div className="header-actions"><button type="button" className="header-theme-toggle" onClick={toggleTheme} aria-label={theme === 'dark' ? 'فعال‌کردن حالت روشن' : 'فعال‌کردن حالت تاریک'} title={theme === 'dark' ? 'حالت روشن' : 'حالت تاریک'}><Icon name="moon" /></button><Link to="/settings" className="header-settings" aria-label="تنظیمات"><Icon name="settings" /></Link><Link to="/notifications" className="header-bell" aria-label="اعلان‌ها"><Icon name="bell" />{unread > 0 && <i>{unread > 99 ? '۹۹+' : unread.toLocaleString('fa-IR')}</i>}</Link></div>
       </header>
-      <div className="route-stage" key={location.pathname}><Outlet /></div>
+      <div className="route-stage" key={location.pathname}><Outlet />{location.pathname !== '/dashboard' && <Link className="route-back-button" to={location.pathname.startsWith('/admin') && location.pathname !== '/admin' ? '/admin' : '/dashboard'}>← {location.pathname.startsWith('/admin') && location.pathname !== '/admin' ? 'بازگشت به پنل مدیریت' : 'بازگشت به داشبورد'}</Link>}</div>
     </section>
     <nav className="mobile-bottom-nav"><NavLink to="/dashboard"><Icon name="home" /><span>خانه</span></NavLink><NavLink to="/signals"><Icon name="signal" /><span>بازارها</span></NavLink><NavLink to="/assistant"><Icon name="academy" /><span>معامله</span></NavLink><NavLink to="/academy"><Icon name="video" /><span>آموزش</span></NavLink><NavLink to="/profile"><Icon name="user" /><span>پروفایل</span></NavLink></nav>
   </main>

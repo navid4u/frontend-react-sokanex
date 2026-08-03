@@ -2,7 +2,7 @@ import api from './client'
 
 const academyApi = {
   list: (params) => api.get('/api/academy/courses/', { params }),
-  manage: (params) => api.get('/api/academy/courses/manage/', { params }),
+  manage: (params) => api.get('/api/academy/courses/manage/', { params, skipFeedback: true }).catch(() => api.get('/api/academy/courses/', { params })),
   get: (slug) => api.get(`/api/academy/courses/${slug}/`),
   create: (payload) => api.post('/api/academy/courses/', payload),
   update: (slug, payload) => api.patch(`/api/academy/courses/${slug}/`, payload),

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { applyTheme } from '../theme/ThemeProvider'
 
 const accents = [
   ['blue', '#1474ff'], ['purple', '#8238df'], ['cyan', '#19b8d0'],
@@ -11,6 +12,7 @@ const readBoolean = (key, fallback) => {
 }
 
 export default function AppearanceSettingsPage() {
+  const [theme, setTheme] = useState(() => localStorage.getItem('sokanex-theme') || 'light')
   const [accent, setAccent] = useState(() => localStorage.getItem('sokanex-accent') || 'blue')
   const [size, setSize] = useState(() => localStorage.getItem('sokanex-font-size') || 'medium')
   const [surface, setSurface] = useState(() => localStorage.getItem('sokanex-surface') || 'navy')
@@ -29,16 +31,20 @@ export default function AppearanceSettingsPage() {
     localStorage.setItem('sokanex-surface', surface)
     localStorage.setItem('sokanex-show-charts', String(charts))
     localStorage.setItem('sokanex-soft-motion', String(motion))
-  }, [accent, size, surface, charts, motion])
+    localStorage.setItem('sokanex-theme', theme)
+    applyTheme(theme)
+  }, [accent, size, surface, charts, motion, theme])
 
   return <div className="page appearance-page" dir="rtl">
     <header className="neo-page-head compact"><Link to="/settings">→</Link><h1>ظاهر</h1><span>✦</span></header>
     <section className="appearance-banner"><span>⌁</span><div><h2>شخصی‌سازی ظاهر</h2><p>رنگ، اندازه متن و حرکت‌های رابط را مطابق سلیقه خود تنظیم کنید.</p></div></section>
-    <h3>حالت تاریک</h3>
+    <h3>حالت نمایش</h3>
     <section className="theme-choices">
-      {[['navy', 'سرمه‌ای'], ['midnight', 'نیمه‌شب'], ['system', 'هوشمند']].map(([key, label]) =>
-        <button type="button" className={surface === key ? 'selected' : ''} onClick={() => setSurface(key)} key={key}><i /><b>✓</b><span>{label}</span></button>)}
+      {[['light', 'روشن'], ['dark', 'تاریک'], ['system', 'هماهنگ با دستگاه']].map(([key, label]) =>
+        <button type="button" className={theme === key ? 'selected' : ''} onClick={() => setTheme(key)} key={key}><i /><b>✓</b><span>{label}</span></button>)}
     </section>
+    <h3>سبک پنل‌ها در حالت تاریک</h3>
+    <section className="surface-choices">{[['navy', 'سرمه‌ای'], ['midnight', 'نیمه‌شب']].map(([key, label]) => <button type="button" className={surface === key ? 'selected' : ''} onClick={() => setSurface(key)} key={key}>{label}</button>)}</section>
     <h3>رنگ اصلی</h3>
     <section className="accent-choices">{accents.map(([key, color]) => <button type="button" aria-label={`رنگ ${key}`} className={accent === key ? 'selected' : ''} style={{ '--accent-choice': color }} onClick={() => setAccent(key)} key={key}>{accent === key ? '✓' : ''}</button>)}</section>
     <h3>اندازه متن</h3>

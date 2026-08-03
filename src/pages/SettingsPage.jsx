@@ -29,7 +29,7 @@ export default function SettingsPage() {
   }
   return <div className="page settings-page" dir="rtl">
     <section className="settings-hero">
-      <div><span>PERSONAL EXPERIENCE</span><h1>تنظیمات تجربه کاربری</h1><p>نمایش اپ را متناسب با شیوه استفاده خود تنظیم کنید. تم حرفه‌ای دارک سوکانکس ثابت باقی می‌ماند.</p></div>
+      <div><span>PERSONAL EXPERIENCE</span><h1>تنظیمات تجربه کاربری</h1><p>حالت روشن یا تاریک، اندازه نوشته و جزئیات رابط را متناسب با شیوه استفاده خود تنظیم کنید.</p></div>
       <div className="settings-gear" aria-hidden="true"><i>⚙</i><span /></div>
     </section>
     <Link className="appearance-entry" to="/settings/appearance"><span>⌁</span><div><h2>شخصی‌سازی ظاهر</h2><p>رنگ اصلی، اندازه متن و سبک نمایش اپلیکیشن</p></div><b>‹</b></Link>

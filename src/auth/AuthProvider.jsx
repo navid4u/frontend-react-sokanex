@@ -1,6 +1,8 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import api from '../api/client'
+import accountsApi from '../api/accounts.api'
+import { normalizeIranPhone } from '../utils/phone'
 
 const AuthContext = createContext(null)
 const emptyCapabilities = {
@@ -18,6 +20,16 @@ const roleCapabilityFallbacks = {
   EMPLOYEE: ['can_review_signals', 'can_manage_content'],
   TRADER: ['can_submit_signals'],
   USER: [],
+}
+
+const extractAuthPayload = (responseData) => {
+  const envelope = responseData?.data || responseData || {}
+  const tokens = envelope.tokens || envelope.token || envelope.jwt || envelope
+  return {
+    ...envelope,
+    access: tokens.access || tokens.access_token || envelope.access_token,
+    refresh: tokens.refresh || tokens.refresh_token || envelope.refresh_token,
+  }
 }
 
 export function AuthProvider({ children }) {
@@ -38,12 +50,13 @@ export function AuthProvider({ children }) {
   const loadDashboard = useCallback(async () => {
     try {
       const { data } = await api.get('/api/dashboard/')
-      if (!data?.success || !data?.data?.user) throw new Error('Dashboard response is incomplete')
-      setUser(data.data.user)
-      setCapabilities({ ...emptyCapabilities, ...(data.data.capabilities || {}) })
+      const payload = data?.data || data
+      if (!payload?.user) throw new Error('Dashboard response is incomplete')
+      setUser(payload.user)
+      setCapabilities({ ...emptyCapabilities, ...(payload.capabilities || {}) })
       setIsAuthenticated(true)
-      setDashboard(data.data)
-      return data.data
+      setDashboard(payload)
+      return payload
     } catch (error) {
       clearSession()
       throw error
@@ -66,31 +79,28 @@ export function AuthProvider({ children }) {
 
   const login = async (username, password) => {
     const enteredUsername = username.trim()
-    const usernameCandidates = [...new Set([
-      enteredUsername,
-      enteredUsername.toLowerCase(),
-      enteredUsername.charAt(0).toUpperCase() + enteredUsername.slice(1).toLowerCase(),
-    ])]
-    let response
-    let lastError
-    for (const candidate of usernameCandidates) {
-      try {
-        response = await api.post('/api/token/', { username: candidate, password })
-        break
-      } catch (error) {
-        lastError = error
-        if (error?.response?.status !== 401) break
-      }
+    const response = await api.post('/api/token/', { username: enteredUsername, password })
+    const payload = extractAuthPayload(response.data)
+    if (!payload?.access || !payload?.refresh) {
+      throw new Error('Token response is incomplete')
     }
-    if (!response) throw lastError
-    const { data } = response
-    localStorage.setItem('access_token', data.access)
-    localStorage.setItem('refresh_token', data.refresh)
+    localStorage.setItem('access_token', payload.access)
+    localStorage.setItem('refresh_token', payload.refresh)
     await loadDashboard()
-    return data
+    return payload
   }
 
   const register = async (formData) => (await api.post('/api/accounts/register/', formData)).data
+  const requestOtp = async (phone) => (await accountsApi.requestOtp(normalizeIranPhone(phone))).data
+  const verifyOtp = async (phone, code) => {
+    const { data } = await accountsApi.verifyOtp(normalizeIranPhone(phone), code)
+    const payload = extractAuthPayload(data)
+    if (!payload?.access || !payload?.refresh) throw new Error('Token response is incomplete')
+    localStorage.setItem('access_token', payload.access)
+    localStorage.setItem('refresh_token', payload.refresh)
+    await loadDashboard()
+    return payload
+  }
   const logout = () => {
     const refresh = localStorage.getItem('refresh_token')
     if (refresh) api.post('/api/accounts/logout/', { refresh }).catch(() => {})
@@ -103,7 +113,7 @@ export function AuthProvider({ children }) {
     return updatedUser
   }
 
-  const value = { user, dashboard, capabilities, loading, isAuthenticated, login, register, logout, updateProfile, refreshUser: loadDashboard, can: (capability) => capabilities[capability] === true || roleCapabilityFallbacks[user?.role]?.includes(capability) === true }
+  const value = { user, dashboard, capabilities, loading, isAuthenticated, login, register, requestOtp, verifyOtp, logout, updateProfile, refreshUser: loadDashboard, can: (capability) => capabilities[capability] === true || roleCapabilityFallbacks[user?.role]?.includes(capability) === true }
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 

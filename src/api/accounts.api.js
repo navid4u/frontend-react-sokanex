@@ -1,6 +1,8 @@
 import api from './client'
 
 const accountsApi = {
+  requestOtp: (phone) => api.post('/api/accounts/auth/otp/request/', { phone }, { skipFeedback: true }),
+  verifyOtp: (phone, code) => api.post('/api/accounts/auth/otp/verify/', { phone, code }, { skipFeedback: true }),
   users: (params) => api.get('/api/accounts/users/', { params }),
   createUser: (payload) => api.post('/api/accounts/users/', payload),
   user: (id) => api.get(`/api/accounts/users/${id}/`),
@@ -33,6 +35,7 @@ const accountsApi = {
   revokeBadge: (id) => api.delete(`/api/accounts/user-badges/${id}/`),
   securitySettings: () => api.get('/api/accounts/security/settings/'),
   updateSecuritySettings: (payload) => api.patch('/api/accounts/security/settings/', payload),
+  changePassword: (payload) => api.post('/api/accounts/password/change/', payload, { skipFeedback: true }),
 }
 
 export default accountsApi

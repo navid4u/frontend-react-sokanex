@@ -11,6 +11,8 @@ import './index.css'
 import App from './App.jsx'
 import './mobile-redesign.css'
 import './light-theme.css'
+import './product-v2.css'
+import './design-system-v3.css'
 import { FeedbackProvider } from './components/FeedbackProvider'
 
 createRoot(document.getElementById('root')).render(

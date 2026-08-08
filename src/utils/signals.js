@@ -11,6 +11,10 @@ export const signalStatus = {
   pending: { label: 'در انتظار بررسی', className: 'status warning' },
   approved: { label: 'تأییدشده', className: 'status success' },
   rejected: { label: 'ردشده', className: 'status danger' },
+  active: { label: 'فعال', className: 'status info' },
+  successful: { label: 'موفق', className: 'status success' },
+  failed: { label: 'ناموفق', className: 'status danger' },
+  cancelled: { label: 'لغوشده', className: 'status neutral' },
 }
 
 export const signalStatusInfo = (value) => signalStatus[value] || { label: value || 'نامشخص', className: 'status neutral' }

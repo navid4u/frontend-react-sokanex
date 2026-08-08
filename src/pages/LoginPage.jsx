@@ -3,11 +3,12 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { fieldErrors } from '../api/helpers'
 import { isIranMobile, normalizeIranPhone } from '../utils/phone'
+import ProductIcon from '../components/ProductIcon'
 
 const AuthStory = () => <section className="auth-story">
   <Link to="/login" className="auth-brand"><img src="/brand/logo-dark.png" alt="سوکانکس" /></Link>
   <div className="auth-story-content"><span className="premium-kicker"><i /> اکو سیستم هوشمند مالی</span><h1>آموزش، تحلیل،<br /><em>سیگنال و لایو ترید</em></h1><p>یک تجربه یکپارچه برای یادگیری، تحلیل بازار، مشاهده فرصت‌ها و همراهی با معامله‌گران حرفه‌ای.</p><div className="login-market-card"><div><span>SOKANEX ECOSYSTEM</span><b>مسیر هوشمند رشد مالی</b></div><div className="market-line"><i /><i /><i /><i /><i /><i /></div><strong>24/7</strong></div></div>
-  <div className="auth-trust"><span>◆</span><p><b>ورود امن و سریع</b><small>با رمز عبور یا رمز یک‌بارمصرف</small></p></div>
+  <div className="auth-trust"><span><ProductIcon name="shield"/></span><p><b>ورود امن و سریع</b><small>با رمز عبور یا رمز یک‌بارمصرف</small></p></div>
 </section>
 
 export default function LoginPage() {
@@ -45,8 +46,8 @@ export default function LoginPage() {
       <div className="auth-mode-tabs"><button type="button" className={mode === 'password' ? 'active' : ''} onClick={() => { setMode('password'); setError('') }}>ورود با رمز عبور</button><button type="button" className={mode === 'otp' ? 'active' : ''} onClick={() => { setMode('otp'); setError('') }}>رمز یک‌بارمصرف</button></div>
       {error && <p className="auth-error">{error}</p>}{message && <p className="auth-success">{message}</p>}
       <form onSubmit={mode === 'password' ? passwordLogin : otpLogin}>
-        <label className="auth-field"><span>{mode === 'password' ? 'شماره همراه یا نام کاربری' : 'شماره همراه'}</span><div><b className="auth-field-icon">☎</b><input autoComplete="username" inputMode={mode === 'password' ? 'text' : 'tel'} value={form.identifier} onChange={(event) => changeIdentifier(event.target.value)} onBlur={() => { if (mode === 'otp' && isIranMobile(phone)) setForm((current) => ({ ...current, identifier: phone })) }} placeholder={mode === 'password' ? 'شماره همراه یا نام کاربری' : '۰۹۱۲۱۲۳۴۵۶۷'} /></div></label>
-        {mode === 'password' ? <label className="auth-field"><span>رمز عبور</span><div><b className="auth-field-icon">✦</b><input type={showPassword ? 'text' : 'password'} autoComplete="current-password" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} placeholder="رمز عبور" /><button type="button" className="password-toggle" onClick={() => setShowPassword((value) => !value)}>{showPassword ? 'پنهان' : 'نمایش'}</button></div></label>
+        <label className="auth-field"><span>{mode === 'password' ? 'شماره همراه یا نام کاربری' : 'شماره همراه'}</span><div><b className="auth-field-icon"><ProductIcon name={mode === 'password' ? 'user' : 'phone'} size={19}/></b><input autoComplete="username" inputMode={mode === 'password' ? 'text' : 'tel'} value={form.identifier} onChange={(event) => changeIdentifier(event.target.value)} onBlur={() => { if (mode === 'otp' && isIranMobile(phone)) setForm((current) => ({ ...current, identifier: phone })) }} placeholder={mode === 'password' ? 'شماره همراه یا نام کاربری' : '۰۹۱۲۱۲۳۴۵۶۷'} /></div></label>
+        {mode === 'password' ? <label className="auth-field"><span>رمز عبور</span><div><b className="auth-field-icon"><ProductIcon name="key" size={19}/></b><input type={showPassword ? 'text' : 'password'} autoComplete="current-password" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} placeholder="رمز عبور" /><button type="button" className="password-toggle" onClick={() => setShowPassword((value) => !value)}>{showPassword ? 'پنهان' : 'نمایش'}</button></div></label>
           : otpSent && <label className="auth-field otp-field"><span>کد تأیید</span><div><b className="auth-field-icon">#</b><input inputMode="numeric" autoComplete="one-time-code" maxLength="4" value={form.code} onChange={(event) => setForm({ ...form, code: event.target.value.replace(/\D/g, '').slice(0, 4) })} placeholder="ـ ـ ـ ـ" /></div><button type="button" className="otp-resend" disabled={cooldown > 0 || loading} onClick={sendOtp}>{cooldown ? `ارسال دوباره تا ${cooldown.toLocaleString('fa-IR')} ثانیه` : 'ارسال دوباره کد'}</button></label>}
         <button className="auth-submit" disabled={loading}><span>{loading ? 'لطفاً صبر کنید…' : mode === 'otp' && !otpSent ? 'ارسال رمز یک‌بارمصرف' : 'ورود به داشبورد'}</span><b>←</b></button>
       </form><div className="auth-divider"><span>یا</span></div><p className="auth-switch">هنوز عضو نیستید؟ <Link to="/register">عضویت در اکو سیستم</Link></p></div></section>

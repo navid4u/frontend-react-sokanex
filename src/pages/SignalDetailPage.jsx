@@ -47,6 +47,9 @@ export default function SignalDetailPage() {
         <div className="signal-visual-overlay"><span className={status.className}>{status.label}</span><span className={item.direction === 'buy' ? 'buy' : 'sell'}>{item.direction === 'buy' ? 'خرید' : 'فروش'}</span><i>{marketLabels[item.market] || item.market}</i>{canEdit && <button className="signal-edit-trigger" onClick={openEditor}>✎ ویرایش سیگنال</button>}</div>
       </div>
       <div className="signal-price-strip">
+        <article><span>شناسه سیگنال</span><b>#{item.signal_id || item.id}</b></article>
+        <article><span>نوع سفارش</span><b>{item.order_type_display || item.order_type || (item.direction === 'buy' ? 'Buy' : 'Sell')}</b></article>
+        <article><span>تایم‌فریم</span><b>{item.timeframe || '—'}</b></article>
         <article><span>قیمت ورود</span><b>{item.entry_price}</b></article>
         <article className="danger"><span>حد ضرر</span><b>{item.stop_loss}</b></article>
         <article className="success"><span>حد سود</span><b>{item.take_profit}</b></article>
@@ -58,6 +61,7 @@ export default function SignalDetailPage() {
         </div>
         <aside><p><span>تریدر</span><b>{item.trader || '—'}</b></p><p><span>زمان ثبت</span><b>{formatDateTime(item.created_at) || '—'}</b></p><p><span>آخرین تغییر</span><b>{formatDateTime(item.updated_at) || '—'}</b></p>{item.reviewed_by && <p><span>بررسی‌کننده</span><b>{item.reviewed_by}</b></p>}</aside>
       </section>
+      <section className="signal-updates"><header><small>LIVE UPDATES</small><h2>به‌روزرسانی‌های سیگنال</h2></header>{Array.isArray(item.updates) && item.updates.length ? <div>{item.updates.map((update) => <article key={update.id}><i/><div><b>{update.title || update.status_display || 'به‌روزرسانی'}</b><p>{update.message || update.description}</p><time>{formatDateTime(update.created_at)}</time></div></article>)}</div> : <p className="compact-empty">هنوز به‌روزرسانی جدیدی برای این سیگنال ثبت نشده است.</p>}</section>
     </article>
     {editing && <div className="signal-editor-backdrop" onMouseDown={() => setEditing(false)}><form className="signal-editor-modal" onSubmit={save} onMouseDown={(event) => event.stopPropagation()} dir="rtl">
       <header><div><small>SIGNAL STUDIO</small><h2>ویرایش کامل سیگنال</h2><p>تمام پارامترهای تحلیل را با دقت به‌روزرسانی کنید.</p></div><button type="button" onClick={() => setEditing(false)}>×</button></header>

@@ -54,7 +54,10 @@ api.interceptors.request.use(async (config) => {
   let accessToken = localStorage.getItem('access_token')
   if (!isPublicAuthRequest(url) && accessToken && shouldRefreshAccessToken(accessToken)) {
     try { accessToken = await refreshAccessToken() }
-    catch (error) { expireSession(); return Promise.reject(error) }
+    catch (error) {
+      if ([400, 401, 403].includes(error.response?.status)) expireSession()
+      return Promise.reject(error)
+    }
   }
   requestEvent('start')
   if (accessToken && !isPublicAuthRequest(url)) config.headers.Authorization = `Bearer ${accessToken}`
@@ -82,7 +85,9 @@ api.interceptors.response.use(
       originalRequest.headers.Authorization = `Bearer ${access}`
       return api(originalRequest)
     } catch (refreshError) {
-      expireSession()
+      // Losing connectivity or a temporary 5xx response is not a logout.
+      // Clear credentials only when the refresh token is explicitly rejected.
+      if ([400, 401, 403].includes(refreshError.response?.status)) expireSession()
       return Promise.reject(refreshError)
     }
   },

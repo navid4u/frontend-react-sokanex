@@ -54,6 +54,10 @@ import SocialFeedPage from './pages/SocialFeedPage'
 import SavedPostsPage from './pages/SavedPostsPage'
 import BadgeManagementPage from './pages/admin/BadgeManagementPage'
 import AdminPanelPage from './pages/admin/AdminPanelPage'
+import ChannelFeedPage from './pages/ChannelFeedPage'
+import EconomicCalendarPage from './pages/EconomicCalendarPage'
+import BrokerConnectionPage from './pages/BrokerConnectionPage'
+import SupportLauncherPage from './pages/SupportLauncherPage'
 import './App.css'
 
 export default function App() {
@@ -90,7 +94,11 @@ export default function App() {
         <Route path="academy" element={<AcademyPage />} />
         <Route path="academy/:slug" element={<CourseDetailPage />} />
         <Route path="signals" element={<SignalsPage />} />
+        <Route path="signals/vip" element={<ChannelFeedPage type="vip" />} />
         <Route path="signals/:id" element={<SignalDetailPage />} />
+        <Route path="internal-analysis" element={<ChannelFeedPage type="analysis" />} />
+        <Route path="economic-calendar" element={<EconomicCalendarPage />} />
+        <Route path="broker-connection" element={<BrokerConnectionPage />} />
         <Route path="signals/create" element={<RoleGuard capability="can_submit_signals"><SubmitSignalPage /></RoleGuard>} />
         <Route path="my-signals" element={<RoleGuard capability="can_submit_signals"><MySignalsPage /></RoleGuard>} />
         <Route path="admin/signals/pending" element={<RoleGuard capability="can_review_signals"><PendingSignalsPage /></RoleGuard>} />
@@ -108,6 +116,7 @@ export default function App() {
         <Route path="chat" element={<SocialFeedPage />} />
         <Route path="chat/saved" element={<SavedPostsPage />} />
         <Route path="chat/rooms" element={<ChatPage />} />
+        <Route path="chat/support" element={<SupportLauncherPage />} />
         <Route path="chat/:slug" element={<ChatRoomPage />} />
         <Route path="admin/chat" element={<RoleGuard capability="can_manage_content"><ChatManagementPage /></RoleGuard>} />
         <Route path="live" element={<LivePage />} />

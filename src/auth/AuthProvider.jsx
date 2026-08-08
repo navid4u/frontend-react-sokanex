@@ -32,6 +32,11 @@ const extractAuthPayload = (responseData) => {
   }
 }
 
+const tokenExpiry = (token) => {
+  try { return JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).exp * 1000 }
+  catch { return 0 }
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [capabilities, setCapabilities] = useState(emptyCapabilities)
@@ -57,9 +62,22 @@ export function AuthProvider({ children }) {
       setIsAuthenticated(true)
       setDashboard(payload)
       return payload
+    } catch (error) { throw error }
+  }, [clearSession])
+
+  const refreshSession = useCallback(async () => {
+    const refresh = localStorage.getItem('refresh_token')
+    if (!refresh) return false
+    try {
+      const { data } = await api.post('/api/token/refresh/', { refresh }, { skipFeedback: true })
+      const payload = data?.data || data
+      if (!payload?.access) return false
+      localStorage.setItem('access_token', payload.access)
+      if (payload.refresh) localStorage.setItem('refresh_token', payload.refresh)
+      return true
     } catch (error) {
-      clearSession()
-      throw error
+      if (error.response?.status === 401 || error.response?.status === 403) clearSession()
+      return false
     }
   }, [clearSession])
 
@@ -70,12 +88,32 @@ export function AuthProvider({ children }) {
         if (active) setLoading(false)
         return
       }
-      try { await loadDashboard() } catch { /* Invalid sessions are cleared centrally. */ }
+      try { await loadDashboard() } catch (error) {
+        // Network and temporary server errors must not destroy a valid login.
+        if (error.response?.status === 401 || error.response?.status === 403) {
+          const refreshed = await refreshSession()
+          if (refreshed) await loadDashboard().catch(() => {})
+        }
+      }
       finally { if (active) setLoading(false) }
     }
     restoreSession()
     return () => { active = false }
-  }, [loadDashboard])
+  }, [loadDashboard, refreshSession])
+
+  useEffect(() => {
+    if (!isAuthenticated) return
+    const keepAlive = async () => {
+      const access = localStorage.getItem('access_token')
+      const expiresIn = tokenExpiry(access) - Date.now()
+      if (!access || expiresIn < 5 * 60 * 1000) await refreshSession()
+    }
+    keepAlive()
+    const timer = window.setInterval(keepAlive, 4 * 60 * 1000)
+    const onVisibility = () => { if (document.visibilityState === 'visible') keepAlive() }
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => { window.clearInterval(timer); document.removeEventListener('visibilitychange', onVisibility) }
+  }, [isAuthenticated, refreshSession])
 
   const login = async (username, password) => {
     const enteredUsername = username.trim()
